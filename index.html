@@ -50,8 +50,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // Pega aquí la URL del proyecto y la clave anon/public de Supabase.
-  const SUPABASE_URL = "PEGA_AQUI_TU_SUPABASE_URL";
-  const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_ANON";
+  const SUPABASE_URL = "https://kviwghrpibcscjrggiqt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_71owGpqhnQl3IaLNY151Qg_XKWi-YmF";
   const configured = !SUPABASE_URL.startsWith("PEGA_") && !SUPABASE_ANON_KEY.startsWith("PEGA_");
   const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
   const dateInput=document.getElementById('date'), slotsEl=document.getElementById('slots'), statusEl=document.getElementById('status');
