@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>KikoBarber | Reserva tu cita</title>
+  <style>
+    :root{--bg:#101010;--panel:#191919;--muted:#a9a9a9;--gold:#c9a45c;--line:#333}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:#f7f5f0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:980px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:10px 0 22px}
+    .brand{font-size:23px;font-weight:800;letter-spacing:1.5px}.brand span{color:var(--gold)}.tag{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:5px}
+    .pill{border:1px solid #55472d;color:var(--gold);padding:9px 13px;border-radius:30px;font-size:12px}
+    .hero{padding:52px 0 32px;text-align:center}.eyebrow{color:var(--gold);letter-spacing:4px;text-transform:uppercase;font-size:11px}
+    h1{font-family:Georgia,serif;font-size:clamp(42px,8vw,72px);font-weight:500;line-height:1.03;margin:15px 0}
+    .hero p{color:#bbb;max-width:540px;margin:0 auto;line-height:1.7}
+    .layout{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:24px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+    h2{font-size:18px;margin:0 0 18px}.service{border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0;display:flex;justify-content:space-between;gap:10px}.service b{display:block}.service small{color:var(--muted)}
+    label{display:block;color:#d4d0c8;font-size:13px;margin:14px 0 7px}input,select{width:100%;background:#101010;border:1px solid #444;color:white;border-radius:9px;padding:13px;font:inherit}
+    .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.slot{background:#101010;border:1px solid #555;color:#eee;border-radius:8px;padding:10px;cursor:pointer}.slot.active{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}.slot:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+    button.primary{width:100%;margin-top:20px;background:var(--gold);color:#111;border:0;border-radius:9px;padding:15px;font-weight:800;font-size:15px;cursor:pointer}
+    .note,.status{font-size:12px;color:var(--muted);line-height:1.6}.status{margin-top:12px}.footer{text-align:center;color:#777;font-size:12px;padding-top:30px}
+    @media(max-width:700px){.layout{grid-template-columns:1fr}.wrap{padding:18px 14px 40px}.hero{padding:38px 0 22px}.card{padding:19px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div><div class="brand">KIKO<span>BARBER</span></div><div class="tag">Barbería · Reserva online</div></div><div class="pill">CITAS ONLINE</div></header>
+  <section class="hero"><div class="eyebrow">Tu estilo, tu momento</div><h1>Reserva tu<br><span style="color:var(--gold)">cita</span></h1><p>Elige tu servicio, selecciona el día y la hora que mejor te venga. Te esperamos en KikoBarber.</p></section>
+  <main class="layout">
+    <section class="card"><h2>Servicios</h2>
+      <div class="service"><div><b>Corte de pelo</b><small>Un corte a tu estilo</small></div><span>—</span></div>
+      <div class="service"><div><b>Arreglo de barba</b><small>Perfilado y acabado</small></div><span>—</span></div>
+      <div class="service"><div><b>Corte + barba</b><small>Servicio completo</small></div><span>—</span></div>
+      <p class="note">Los precios y la duración se pueden personalizar cuando me indiques los importes.</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <h2>Horario</h2><p class="note">Lunes a viernes · 15:30–20:00<br>Sábados y domingos · Cerrado</p>
+    </section>
+    <section class="card"><h2>Solicita tu cita</h2>
+      <label for="service">Servicio</label><select id="service"><option>Corte de pelo</option><option>Arreglo de barba</option><option>Corte + barba</option></select>
+      <label for="date">Día</label><input id="date" type="date">
+      <label>Hora disponible</label><div id="slots" class="slots"><span class="note">Selecciona un día para consultar las horas.</span></div>
+      <label for="name">Nombre</label><input id="name" autocomplete="name" placeholder="Tu nombre">
+      <label for="phone">Teléfono</label><input id="phone" autocomplete="tel" inputmode="tel" placeholder="Tu teléfono">
+      <button class="primary" id="book">Confirmar solicitud de cita</button><div class="status" id="status" aria-live="polite"></div>
+      <p class="note">La cita queda registrada al recibir la confirmación en pantalla. Si no aparece confirmación, contacta con la barbería.</p>
+    </section>
+  </main>
+  <div class="footer">© <span id="year"></span> KikoBarber · Reserva online</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Pega aquí la URL del proyecto y la clave anon/public de Supabase.
+  const SUPABASE_URL = "PEGA_AQUI_TU_SUPABASE_URL";
+  const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_ANON";
+  const configured = !SUPABASE_URL.startsWith("PEGA_") && !SUPABASE_ANON_KEY.startsWith("PEGA_");
+  const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const dateInput=document.getElementById('date'), slotsEl=document.getElementById('slots'), statusEl=document.getElementById('status');
+  let chosen=null;
+  document.getElementById('year').textContent=new Date().getFullYear();
+  const today=new Date(); dateInput.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  function weekday(date){return new Date(date+'T12:00:00').getDay()}
+  function times(){let a=[];for(let m=15*60+30;m<20*60;m+=30)a.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return a}
+  async function loadSlots(){
+    chosen=null; const d=dateInput.value; slotsEl.innerHTML='';
+    if(!d)return;
+    const day=weekday(d);
+    if(day===0||day===6){slotsEl.innerHTML='<span class="note">La barbería está cerrada ese día. Elige de lunes a viernes.</span>';return}
+    let occupied=[];
+    if(configured){
+      const {data,error}=await db.rpc('horas_ocupadas',{p_fecha:d});
+      if(error){statusEl.textContent='No se pudieron consultar las horas. Revisa la configuración de Supabase.';return}
+      occupied=(data||[]).map(x=>x.hora.slice(0,5));
+    }
+    times().forEach(t=>{const b=document.createElement('button');b.className='slot';b.textContent=t;b.disabled=occupied.includes(t);b.onclick=()=>{chosen=t;document.querySelectorAll('.slot').forEach(x=>x.classList.remove('active'));b.classList.add('active')};slotsEl.appendChild(b)});
+  }
+  dateInput.addEventListener('change',loadSlots);
+  document.getElementById('book').onclick=async()=>{
+    statusEl.textContent='';
+    if(!configured){statusEl.textContent='Falta conectar Supabase: pega la URL y la clave anon en el archivo index.html.';return}
+    const nombre=document.getElementById('name').value.trim(), telefono=document.getElementById('phone').value.trim(), fecha=dateInput.value, servicio=document.getElementById('service').value;
+    if(!nombre||!telefono||!fecha||!chosen){statusEl.textContent='Completa nombre, teléfono, día y hora.';return}
+    const {data,error}=await db.rpc('crear_reserva',{p_nombre:nombre,p_telefono:telefono,p_fecha:fecha,p_hora:chosen+':00',p_servicio:servicio});
+    if(error){statusEl.textContent='No se pudo guardar la cita. Comprueba la configuración o inténtalo de nuevo.';return}
+    if(data!==true){statusEl.textContent='Esa hora ya está ocupada. Elige otra.';await loadSlots();return}
+    statusEl.textContent='¡Solicitud registrada! KikoBarber ha recibido tu reserva.';
+    document.getElementById('name').value='';document.getElementById('phone').value='';await loadSlots();
+  };
+</script>
+</body></html>
